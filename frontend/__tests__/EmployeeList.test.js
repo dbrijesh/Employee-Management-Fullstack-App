@@ -20,6 +20,7 @@ jest.mock('react-router-dom', () => {
 // spy on service functions
 jest.spyOn(empService, 'getAllEmployees');
 jest.spyOn(empService, 'deleteEmployee');
+jest.spyOn(empService, 'toggleEmployeeStatus');
 jest.spyOn(deptService, 'getAllDepartments');
 
 describe('<EmployeeList />', () => {
@@ -120,5 +121,38 @@ describe('<EmployeeList />', () => {
       },
       { timeout: 5000 }
     );
+  });
+
+  it('toggles an employee status and updates the displayed status without a full page reload', async () => {
+    localStorage.setItem('token', 't');
+    const fakeEmps = [{ id: 'e1', firstName: 'Alice', lastName: 'Blue', email: 'alice@x.com', age: 28, enabled: true, department: { id: '1', name: 'IT' } }];
+    empService.getAllEmployees.mockResolvedValue(fakeEmps);
+    deptService.getAllDepartments.mockResolvedValue([{ id: '1', name: 'IT' }]);
+    empService.toggleEmployeeStatus.mockResolvedValue({ ...fakeEmps[0], enabled: false });
+
+    render(
+      <MemoryRouter initialEntries={['/employees']}>
+        <EmployeeList />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Enabled')).toBeInTheDocument();
+    });
+
+    const toggle = screen.getByRole('checkbox', { name: /toggle status for alice blue/i });
+    fireEvent.click(toggle);
+
+    await waitFor(() => {
+      expect(empService.toggleEmployeeStatus).toHaveBeenCalledWith('e1');
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Disabled')).toBeInTheDocument();
+    });
+
+    // getAllEmployees should not be called again by the toggle - the UI updates from the
+    // PATCH response alone, without a full reload/refetch.
+    expect(empService.getAllEmployees).toHaveBeenCalledTimes(1);
   });
 });
