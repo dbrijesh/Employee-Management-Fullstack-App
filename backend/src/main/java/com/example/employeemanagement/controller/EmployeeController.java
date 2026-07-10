@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -134,6 +135,26 @@ public class EmployeeController {
   }
 
   /**
+   * Toggle an employee's enabled/active status API.
+   *
+   * @param id ID of the employee whose status should be flipped
+   * @return Updated employee record with the new status
+   */
+  @Operation(
+      summary = "Toggle an employee's enabled status",
+      description = "Flips an employee's enabled/active flag (enabled becomes disabled, and vice versa)")
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = "200", description = "Employee status toggled"),
+        @ApiResponse(responseCode = "404", description = "Employee not found")
+      })
+  @PatchMapping("/{id}/status")
+  public ResponseEntity<EmployeeResponseDto> toggleEmployeeStatus(@PathVariable Long id) {
+    Employee employee = employeeService.toggleEmployeeStatus(id);
+    return ResponseEntity.ok(convertToDto(employee));
+  }
+
+  /**
    * Delete an employee API.
    *
    * @param id ID of the employee to be deleted
@@ -168,6 +189,7 @@ public class EmployeeController {
     dto.setLastName(employee.getLastName());
     dto.setEmail(employee.getEmail());
     dto.setAge(employee.getAge());
+    dto.setEnabled(employee.isEnabled());
     if (employee.getDepartment() != null) {
       EmployeeResponseDto.DepartmentDto deptDto = new EmployeeResponseDto.DepartmentDto();
       deptDto.setId(employee.getDepartment().getId());

@@ -51,4 +51,8 @@ public class Employee {
   @Min(value = 18, message = "Age must be at least 18")
   @Max(value = 65, message = "Age must be at most 65")
   private int age;
+
+  /** Whether the employee is currently enabled/active. New and existing employees default to true. */
+  @Column(nullable = false, columnDefinition = "boolean default true")
+  private boolean enabled = true;
 }

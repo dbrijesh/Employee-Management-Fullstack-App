@@ -501,6 +501,12 @@ exports[`EmployeeList snapshot matches the rendered markup 1`] = `
               class="MuiTableCell-root MuiTableCell-head MuiTableCell-sizeMedium  css-3qpjqv-MuiTableCell-root"
               scope="col"
             >
+              Status
+            </th>
+            <th
+              class="MuiTableCell-root MuiTableCell-head MuiTableCell-sizeMedium  css-3qpjqv-MuiTableCell-root"
+              scope="col"
+            >
               Contact
             </th>
             <th
@@ -519,7 +525,7 @@ exports[`EmployeeList snapshot matches the rendered markup 1`] = `
           >
             <td
               class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium  css-10ukr6t-MuiTableCell-root"
-              colspan="6"
+              colspan="7"
             >
               <div
                 class="MuiBox-root css-1pg69xh"

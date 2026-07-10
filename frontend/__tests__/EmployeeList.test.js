@@ -20,6 +20,7 @@ jest.mock('react-router-dom', () => {
 // spy on service functions
 jest.spyOn(empService, 'getAllEmployees');
 jest.spyOn(empService, 'deleteEmployee');
+jest.spyOn(empService, 'toggleEmployeeStatus');
 jest.spyOn(deptService, 'getAllDepartments');
 
 describe('<EmployeeList />', () => {
@@ -120,5 +121,38 @@ describe('<EmployeeList />', () => {
       },
       { timeout: 5000 }
     );
+  });
+
+  it('toggles an employee status when the Status switch is clicked', async () => {
+    localStorage.setItem('token', 't');
+    const fakeEmps = [
+      { id: 'e1', firstName: 'Alice', lastName: 'Blue', email: 'alice@x.com', age: 28, enabled: true, department: { id: '1', name: 'IT' } },
+    ];
+    empService.getAllEmployees.mockResolvedValue(fakeEmps);
+    deptService.getAllDepartments.mockResolvedValue([{ id: '1', name: 'IT' }]);
+    empService.toggleEmployeeStatus.mockResolvedValue({ ...fakeEmps[0], enabled: false });
+
+    render(
+      <MemoryRouter initialEntries={['/employees']}>
+        <EmployeeList />
+      </MemoryRouter>
+    );
+
+    await waitFor(
+      () => {
+        expect(empService.getAllEmployees).toHaveBeenCalled();
+      },
+      { timeout: 5000 }
+    );
+
+    expect(await screen.findByText('Enabled')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Enabled' }));
+
+    await waitFor(() => {
+      expect(empService.toggleEmployeeStatus).toHaveBeenCalledWith('e1');
+    });
+
+    expect(await screen.findByText('Disabled')).toBeInTheDocument();
   });
 });

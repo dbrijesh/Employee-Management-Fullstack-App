@@ -1,5 +1,6 @@
 package com.example.employeemanagement.service;
 
+import com.example.employeemanagement.exception.ResourceNotFoundException;
 import com.example.employeemanagement.model.Employee;
 import com.example.employeemanagement.repository.EmployeeRepository;
 import java.util.List;
@@ -59,5 +60,22 @@ public class EmployeeService {
    */
   public void deleteEmployee(Long id) {
     employeeRepository.deleteById(id);
+  }
+
+  /**
+   * Flips an employee's enabled/active status (enabled becomes disabled, and vice versa).
+   *
+   * @param id the ID of the employee whose status should be toggled
+   * @return the updated employee
+   * @throws ResourceNotFoundException if no employee exists with the given ID
+   */
+  @Transactional
+  public Employee toggleEmployeeStatus(Long id) {
+    Employee employee =
+        employeeRepository
+            .findByIdWithDepartment(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id: " + id));
+    employee.setEnabled(!employee.isEnabled());
+    return saveEmployee(employee);
   }
 }

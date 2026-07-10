@@ -14,6 +14,10 @@
 ### ENVIRONMENT ###
 config.properties
 
+### Local SQLite profile ###
+*.db
+*.db-journal
+
 ### IntelliJ IDEA ###
 .idea
 *.iws
