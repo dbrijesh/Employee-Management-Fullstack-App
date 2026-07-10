@@ -28,7 +28,8 @@
   "scripts": {
     "start": "cd frontend && npm start",
     "server": "cd backend && mvn spring-boot:run",
-    "test": "cd frontend && npm start",
+    "test": "cd frontend && npm test && cd ../backend && mvn test",
+    "lint": "echo 'No linter is configured for either subproject (see specs/spec.md) - skipping.'",
     "build": "cd frontend && npm run build",
     "frontend": "cd frontend && npm start",
     "backend": "cd backend && mvn spring-boot:run",
