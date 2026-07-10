@@ -30,3 +30,9 @@ export const updateEmployee = async (id, employee) => {
 export const deleteEmployee = async id => {
   await axios.delete(`${API_URL}/${id}`);
 };
+
+// Toggle an employee's enabled/active status
+export const toggleEmployeeStatus = async id => {
+  const response = await axios.patch(`${API_URL}/${id}/status`);
+  return response.data;
+};

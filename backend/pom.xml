@@ -58,6 +58,20 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!--
+      SQLite JDBC driver for the "local" Spring profile (application-local.properties), so the
+      backend can be built and run without a live MySQL server. Added alongside, not instead of,
+      the MySQL connector above. Hibernate 5.6 (the version Spring Boot 2.7.5 pins) predates the
+      hibernate-community-dialects module (Hibernate 6+ only), so the SQLite dialect is a small
+      custom class instead - see config.SQLiteDialect.
+    -->
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>3.44.1.0</version>
+      <scope>runtime</scope>
+    </dependency>
+
     <!-- Lombok -->
     <dependency>
       <groupId>org.projectlombok</groupId>
