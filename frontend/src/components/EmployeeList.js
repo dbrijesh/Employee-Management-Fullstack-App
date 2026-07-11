@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getAllEmployees, deleteEmployee } from '../services/employeeService';
+import { getAllEmployees, deleteEmployee, toggleEmployeeStatus } from '../services/employeeService';
 import { getAllDepartments } from '../services/departmentService';
 import {
   Table,
@@ -44,6 +44,7 @@ const EmployeeList = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [loading, setLoading] = useState(false);
   const [deletingEmployeeId, setDeletingEmployeeId] = useState(null);
+  const [togglingEmployeeId, setTogglingEmployeeId] = useState(null);
   const { authenticated: isLoggedIn } = useAuth();
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [departments, setDepartments] = useState([]);
@@ -87,6 +88,19 @@ const EmployeeList = () => {
       notifyApiError(error, 'We could not delete this employee. Please try again.');
     }
     setDeletingEmployeeId(null);
+  };
+
+  const handleToggleStatus = async employee => {
+    setTogglingEmployeeId(employee.id);
+    try {
+      const updated = await toggleEmployeeStatus(employee.id);
+      setEmployees(prevEmployees => prevEmployees.map(emp => (emp.id === employee.id ? { ...emp, enabled: updated.enabled } : emp)));
+      notifyInfo(`${employee.firstName} ${employee.lastName} was ${updated.enabled ? 'enabled' : 'disabled'}.`);
+    } catch (error) {
+      console.error('Error toggling employee status:', error);
+      notifyApiError(error, 'We could not update this employee status. Please try again.');
+    }
+    setTogglingEmployeeId(null);
   };
 
   const handleSearchChange = event => {
@@ -412,6 +426,7 @@ const EmployeeList = () => {
               <TableCell sx={{ fontWeight: 700, letterSpacing: 0.2 }}>Email</TableCell>
               <TableCell sx={{ fontWeight: 700, letterSpacing: 0.2 }}>Department</TableCell>
               <TableCell sx={{ fontWeight: 700, letterSpacing: 0.2 }}>Age</TableCell>
+              <TableCell sx={{ fontWeight: 700, letterSpacing: 0.2 }}>Status</TableCell>
               <TableCell sx={{ fontWeight: 700, letterSpacing: 0.2 }}>Contact</TableCell>
               <TableCell align="right" sx={{ fontWeight: 700, letterSpacing: 0.2 }}>
                 Actions
@@ -459,6 +474,24 @@ const EmployeeList = () => {
                   <TableCell>{employee.email}</TableCell>
                   <TableCell>{employee.department?.name || 'Unassigned'}</TableCell>
                   <TableCell>{employee.age}</TableCell>
+                  <TableCell>
+                    <Tooltip title={employee.enabled ? 'Disable this employee' : 'Enable this employee'}>
+                      <span>
+                        <FormControlLabel
+                          control={
+                            <Switch
+                              checked={!!employee.enabled}
+                              onChange={() => handleToggleStatus(employee)}
+                              disabled={togglingEmployeeId === employee.id}
+                              color="primary"
+                              inputProps={{ 'aria-label': `Toggle status for ${employee.firstName} ${employee.lastName}` }}
+                            />
+                          }
+                          label={employee.enabled ? 'Enabled' : 'Disabled'}
+                        />
+                      </span>
+                    </Tooltip>
+                  </TableCell>
                   <TableCell>
                     <Stack direction="row" spacing={1}>
                       <Tooltip title="Email">
@@ -512,7 +545,7 @@ const EmployeeList = () => {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   <Box sx={{ textAlign: 'center', padding: '1.5rem' }}>
                     <Typography variant="subtitle1">No employees match your filters.</Typography>
                     <Typography variant="body2" color="text.secondary">

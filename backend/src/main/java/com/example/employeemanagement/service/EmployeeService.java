@@ -60,4 +60,21 @@ public class EmployeeService {
   public void deleteEmployee(Long id) {
     employeeRepository.deleteById(id);
   }
+
+  /**
+   * Flips the enabled/active status of the employee with the given ID.
+   *
+   * @param id the ID of the employee whose status should be toggled
+   * @return the updated employee, or empty if no employee exists with that ID
+   */
+  @Transactional
+  public Optional<Employee> toggleEmployeeStatus(Long id) {
+    return employeeRepository
+        .findByIdWithDepartment(id)
+        .map(
+            employee -> {
+              employee.setEnabled(!employee.isEnabled());
+              return saveEmployee(employee);
+            });
+  }
 }

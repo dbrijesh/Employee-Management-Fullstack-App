@@ -28,6 +28,9 @@ public class EmployeeResponseDto {
   /** The age of the employee. */
   private int age;
 
+  /** Whether the employee is currently enabled/active. */
+  private boolean enabled;
+
   /** The department the employee belongs to. */
   private DepartmentDto department;
 
